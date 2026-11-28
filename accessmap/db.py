@@ -67,3 +67,26 @@ def list_resources(project_id, db_path="accessmap.db"):
     db.close()
     return fetch 
 
+def add_rule(project_id, version, role, resource_id, expected, oracle_json="{}", db_path="accessmap.db"):
+    if not expected.lower() in ("allow", "deny", "na"):
+        raise ValueError
+    db = accessmapdb(db_path)
+    cur = db.execute("INSERT INTO policy_rules(project_id, version, role, resource_id, expected, oracle_json) VALUES (?, ?, ?, ?, ?, ?)", (project_id, version, role, resource_id, expected.lower(), oracle_json, ))
+    new_r = cur.lastrowid
+    db.commit()
+    db.close()
+    return new_r
+
+def list_rules(project_id, version=None, db_path="accessmap.db"):
+    db = accessmapdb(db_path)
+    if version:
+        fetch = db.execute("SELECT policy_rules.*, resources.path, resources.method FROM policy_rules JOIN resources ON policy_rules.resource_id = resources.id WHERE policy_rules.project_id = ? AND policy_rules.version = ? ", (project_id, version)).fetchall()
+    else:
+        fetch = db.execute("SELECT policy_rules.*, resources.path, resources.method FROM policy_rules JOIN resources ON policy_rules.resource_id = resources.id WHERE policy_rules.project_id = ?", (project_id, )).fetchall()
+    db.commit()
+    db.close()
+    return fetch
+
+
+
+
