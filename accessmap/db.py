@@ -88,5 +88,39 @@ def list_rules(project_id, version=None, db_path="accessmap.db"):
     return fetch
 
 
+def start_run(project_id, policy_version, db_path="accessmap.db"):
+    db = accessmapdb(db_path)
+    cur = db.execute("INSERT INTO test_runs(project_id, policy_version, started_at, status) VALUES (?, ?, ? , ?)", (project_id, policy_version, datetime.now(timezone.utc).isoformat(), "running", ))
+    r = cur.lastrowid
+    db.commit()
+    db.close()
+    return r
 
+
+def finish_run(run_id, status="done", db_path="accessmap.db"):
+    db = accessmapdb(db_path)
+    db.execute("UPDATE test_runs SET status = ? WHERE id = ?", (status, run_id, ))
+    db.commit()
+    db.close()
+    return
+
+def add_result(run_id, rule_id, result_state, status_code, reason, db_path="accessmap.db"):
+    if result_state.upper() not in ("PASS", "FAIL", "ERROR", "SKIP", "INCONCLUSIVE"):
+        raise ValueError
+    db = accessmapdb(db_path)
+    cur = db.execute("INSERT INTO test_results (run_id, rule_id, result_state, status_code, reason) VALUES (?, ?, ?, ?, ?)", (run_id, rule_id, result_state.upper(), status_code, reason, ))
+    r = cur.lastrowid
+    db.commit()
+    db.close()
+    return r
+
+def list_results(run_id, db_path="accessmap.db"):
+    db = accessmapdb(db_path)
+    fetch = db.execute("SELECT test_results.* , policy_rules.role, policy_rules.expected, resources.method, resources.path FROM test_results JOIN Policy_rules ON test_results.rule_id = policy_rules.id JOIN resources ON policy_rules.resource_id = resources.id WHERE test_results.run_id = ?", (run_id, )).fetchall()
+    db.commit()
+    db.close()
+    return fetch
+
+
+    
 
