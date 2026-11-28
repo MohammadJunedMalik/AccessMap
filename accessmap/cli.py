@@ -2,7 +2,8 @@ import argparse
 from accessmap.scope import check
 from accessmap.db import new_pro, find_pro, add_id, list_id, add_resource, list_resources
 from accessmap.scope import in_scope
-
+import json 
+from accessmap.db import add_rule, list_rules
 
 def main():
     parser = argparse.ArgumentParser(prog="accessmap")
@@ -13,6 +14,16 @@ def main():
     id_list = sub.add_parser("id-list")
     res_add = sub.add_parser("res-add")
     res_list = sub.add_parser("res-list")
+    rule_add = sub.add_parser("rule-add")
+    rule_list = sub.add_parser("rule-list")
+    rule_add.add_argument("--project", required = True)
+    rule_add.add_argument("--role", required = True)
+    rule_add.add_argument("--resource-id", type = int, required=True)
+    rule_add.add_argument("--expected", required = True)
+    rule_add.add_argument("--version", default= "v1") 
+    rule_add.add_argument("--oracle", default="{}")
+    rule_list.add_argument("--project", required = True)
+    rule_list.add_argument("--version", default=None)
     id_add.add_argument("--project", required=True)
     id_list.add_argument("--project", required=True)
     res_add.add_argument("--project", required=True)
@@ -78,6 +89,28 @@ def main():
         else:
             for rs in ls:
                 print(rs["id"], rs["method"], rs["path"], rs["source"])
+
+    if args.command == "rule-add":
+        try:
+            proj_1 = args.oracle
+            Json = json.loads(proj_1)
+           
+            new = add_rule(proj["id"], args.version, args.role, args.resource_id, args.expected, args.oracle) 
+            print(new)
+        except json.JSONDecodeError:
+            print("there has been json error")
+            return  
+        except ValueError:
+            print("expected should be allow , deny")
+            return
+
+    if args.command == "rule-list":
+        rl = list_rules(proj["id"], args.version)
+        if not rl:
+            print("it's empty")
+        else:
+            for ls in rl:
+                print(ls["id"], ls["version"], ls["role"], ls["method"], ls["path"], ls["expected"], ls["oracle_json"])
 
 
 if __name__ == "__main__":
