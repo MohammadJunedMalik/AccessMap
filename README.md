@@ -1,0 +1,1 @@
+Accessmap is a tool to check who is allowed to what 

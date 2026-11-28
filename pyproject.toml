@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "xoter-accessmap"
+version = "0.1.0"
+description = "Policy-Driven Authorization Assessment & Regression Platform"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [ {name = "Mohammad Juned Malik"}]
+classifiers = [ "Programming Language :: Python :: 3",
+                "Operating System :: POSIX :: Linux",
+                "Operating System :: MacOS",
+                "Operating System :: Microsoft :: Windows",
+                "Topic :: Security",
+]
+dependencies = [ "requests >= 2.31.0",]
+
+[project.optional-dependencies]
+lab = ["flask >= 3.0.0",
+"pytest >= 8.0.0"]
+
+[project.scripts]
+accessmap = "accessmap.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["accessmap"]
+
+
